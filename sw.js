@@ -15,7 +15,12 @@ const SHELL = [
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+        caches
+            .open(VERSION)
+            // cache: 'reload' so a new build is taken from the network, not from
+            // whatever the browser still holds in its HTTP cache.
+            .then((cache) => cache.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+            .then(() => self.skipWaiting())
     );
 });
 
