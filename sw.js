@@ -4,19 +4,19 @@
    Update path: the shell is cached under versioned URLs (?v=N), the install
    takes them from the network, the new worker activates immediately and the
    old caches are deleted, so a new build can never be shadowed by an old one. */
-const VERSION = 'radar-v8';
+const VERSION = 'radar-v9';
 const SHELL = [
     './',
-    './index.html?v=8',
-    './app.js?v=8',
-    './app.css?v=8',
+    './index.html?v=9',
+    './app.js?v=9',
+    './app.css?v=9',
     './manifest.webmanifest',
     './icons/icon-192.png',
     './icons/icon-512.png',
     './icons/icon-maskable-512.png',
     './icons/apple-touch-icon-180.png',
 ];
-const SHELL_HTML = './index.html?v=8';
+const SHELL_HTML = './index.html?v=9';
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
