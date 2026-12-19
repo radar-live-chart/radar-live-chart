@@ -16,11 +16,11 @@
 <style>html,body{background:#131722;color:#d1d4dc;margin:0}</style>
 <!-- The version on app.css and app.js is what makes a new build impossible to
      miss: a new index.html asks for a URL no cache has seen yet. -->
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
     // A reload is only owed when an existing worker is replaced by a new one.
@@ -31,6 +31,15 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.addEventListener('controllerchange', function () {
         if (reloading || !hadWorker) return;
         reloading = true;
+        // never reload twice in a row: a worker that keeps changing must not
+        // turn into a reload loop
+        try {
+            var last = Number(sessionStorage.getItem('radar.swReload') || 0);
+            if (Date.now() - last < 30000) return;
+            sessionStorage.setItem('radar.swReload', String(Date.now()));
+        } catch (e) {
+            /* storage disabled: the flag above still keeps it to one reload */
+        }
         location.reload();
     });
     window.addEventListener('load', function () {
