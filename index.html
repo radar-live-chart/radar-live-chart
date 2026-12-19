@@ -14,15 +14,32 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="رادار">
 <style>html,body{background:#131722;color:#d1d4dc;margin:0}</style>
-<link rel="stylesheet" href="app.css">
+<!-- The version on app.css and app.js is what makes a new build impossible to
+     miss: a new index.html asks for a URL no cache has seen yet. -->
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <div id="root"></div>
-<script src="app.js"></script>
+<script src="app.js?v=4"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    // A reload is only owed when an existing worker is replaced by a new one.
+    // A first install claims the page without needing one, and the flag keeps
+    // this to a single reload per page.
+    var hadWorker = !!navigator.serviceWorker.controller;
+    var reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (reloading || !hadWorker) return;
+        reloading = true;
+        location.reload();
+    });
     window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () {});
+        navigator.serviceWorker.register('sw.js').then(function (reg) {
+            reg.update().catch(function () {});
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden) reg.update().catch(function () {});
+            });
+        }).catch(function () {});
     });
 }
 </script>
