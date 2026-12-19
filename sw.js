@@ -1,6 +1,6 @@
 /* Radar service worker: keeps the shell available offline. Market data is
    never cached - the app has its own embedded fallback candles. */
-const VERSION = 'radar-v2';
+const VERSION = 'radar-v3';
 const SHELL = [
     './',
     './index.html',
