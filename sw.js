@@ -4,19 +4,19 @@
    Update path: the shell is cached under versioned URLs (?v=N), the install
    takes them from the network, the new worker activates immediately and the
    old caches are deleted, so a new build can never be shadowed by an old one. */
-const VERSION = 'radar-v4';
+const VERSION = 'radar-v5';
 const SHELL = [
     './',
-    './index.html?v=4',
-    './app.js?v=4',
-    './app.css?v=4',
+    './index.html?v=5',
+    './app.js?v=5',
+    './app.css?v=5',
     './manifest.webmanifest',
     './icons/icon-192.png',
     './icons/icon-512.png',
     './icons/icon-maskable-512.png',
     './icons/apple-touch-icon-180.png',
 ];
-const SHELL_HTML = './index.html?v=4';
+const SHELL_HTML = './index.html?v=5';
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -44,8 +44,12 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return; // market data stays live
     if (req.mode === 'navigate') {
+        // cache: 'reload' takes the page itself from the network on every open,
+        // so a freshly deployed build cannot sit behind the browser's HTTP cache.
         event.respondWith(
-            fetch(req).catch(() => caches.match(SHELL_HTML).then((r) => r || caches.match('./') || Response.error()))
+            fetch(new Request(req.url, { cache: 'reload' })).catch(() =>
+                caches.match(SHELL_HTML).then((r) => r || caches.match('./') || Response.error())
+            )
         );
         return;
     }
